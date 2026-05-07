@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NLP Feedback Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="nav"><a>NLP FEEDBACK</a><nav><a href="#analyze">Analyze</a><a href="#records">Records</a></nav></header>
+  <main class="hero">
+    <section data-reveal>
+      <p class="eyebrow">Brown-black sentiment lab</p>
+      <h1>Decode feedback before it becomes churn.</h1>
+      <p>Classify sentiment, find repeated topics, and turn messy feedback into a visible product signal.</p>
+    </section>
+    <section class="canvas-panel" data-reveal><canvas id="nlpScene"></canvas><span>Sentiment Core / {{ avg }}%</span></section>
+  </main>
+  <section class="stats">
+    <article data-reveal><span>Average</span><strong>{{ avg }}%</strong></article>
+    <article data-reveal><span>Positive</span><strong>{{ counts.Positive or 0 }}</strong></article>
+    <article data-reveal><span>Mixed</span><strong>{{ counts.Mixed or 0 }}</strong></article>
+    <article data-reveal><span>Negative</span><strong>{{ counts.Negative or 0 }}</strong></article>
+  </section>
+  <section id="analyze" class="work-grid">
+    <form method="post" data-reveal>
+      <p class="eyebrow">Analyze new feedback</p>
+      <label>Source <input name="source" placeholder="Survey / Review / Email"></label>
+      <label>Feedback <textarea name="text" placeholder="Paste customer feedback..." required></textarea></label>
+      <button>Analyze feedback</button>
+    </form>
+    <aside data-reveal>
+      <p class="eyebrow">Top topics</p>
+      {% for topic, count in topics %}
+        <div class="topic"><span>{{ topic }}</span><strong>{{ count }}</strong></div>
+      {% endfor %}
+    </aside>
+  </section>
+  <section id="records" class="records">
+    {% for item in items %}
+      <article data-reveal>
+        <span>{{ item.source }} / {{ item.sentiment }}</span>
+        <h3>{{ item.score }}%</h3>
+        <p>{{ item.text }}</p>
+        <div>{% for topic in item.topics %}<b>{{ topic }}</b>{% endfor %}</div>
+        <form method="post" action="{{ url_for('delete', item_id=item.id) }}"><button>Delete</button></form>
+      </article>
+    {% endfor %}
+  </section>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
